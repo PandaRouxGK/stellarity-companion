@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "${id}",
+	"version": "${version}",
+	"name": "${name}",
+	"description": "Optional EMI companion for the Stellarity Fabric port: maps Stellarity items into the EMI index and displays Stellarity custom recipes.",
+	"authors": [
+		"PandaRouxGK"
+	],
+	"contact": {
+		"sources": "https://github.com/PandaRouxGK/stellarity-companion"
+	},
+	"license": "GPL-3.0-only",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"fr.pandaroux.stellarity_companion.StellarityCompanion"
+		],
+		"emi": [
+			"fr.pandaroux.stellarity_companion.compat.emi.StellarityEmiPlugin"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"fabric-api": ">=${fabric_api}",
+		"minecraft": "${minecraft}"
+	},
+	"recommends": {
+		"stellarity": ">=0.12.0-port.1",
+		"emi": "*"
+	}
+}
