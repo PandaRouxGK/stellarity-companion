@@ -49,15 +49,31 @@ public class StellarityEmiPlugin implements EmiPlugin {
 		}
 
 		// Map Stellarity items (and block items) into the EMI item index.
-		int items = 0, blocks = 0;
+		// EMI already indexes registered items; only add a stack when it is missing.
+		java.util.Set<Identifier> presentIds = new java.util.HashSet<>();
+		for (EmiStack stack : EmiApi.getIndexStacks()) {
+			presentIds.add(stack.getId());
+		}
+		int items = 0, blocks = 0, present = 0, added = 0;
 		for (Item item : BuiltInRegistries.ITEM) {
 			Identifier id = BuiltInRegistries.ITEM.getKey(item);
 			if (!"stellarity".equals(id.getNamespace())) continue;
-			registry.addEmiStack(EmiStack.of(item));
 			items++;
 			if (item instanceof BlockItem) blocks++;
+			if (presentIds.contains(id)) {
+				present++;
+			} else {
+				registry.addEmiStack(EmiStack.of(item));
+				added++;
+			}
 		}
-		StellarityCompanion.LOGGER.info("Mapped {} Stellarity items ({} block items) into the EMI index.", items, blocks);
+		int mappedItems = items;
+		int mappedBlocks = blocks;
+		int alreadyPresent = present;
+		int newlyAdded = added;
+		StellarityCompanion.LOGGER.info(
+			"Mapped {} Stellarity items ({} block items) into the EMI index: {} already present, {} added.",
+			mappedItems, mappedBlocks, alreadyPresent, newlyAdded);
 
 		registry.addCategory(ALTAR);
 		registry.addCategory(CONSECRATION);
@@ -110,10 +126,22 @@ public class StellarityEmiPlugin implements EmiPlugin {
 
 		registry.addDeferredRecipes(consumer -> {
 			int indexed = 0;
+			java.util.Set<Identifier> indexedIds = new java.util.HashSet<>();
 			for (EmiStack stack : EmiApi.getIndexStacks()) {
-				if ("stellarity".equals(stack.getId().getNamespace())) indexed++;
+				if ("stellarity".equals(stack.getId().getNamespace())) {
+					indexed++;
+					indexedIds.add(stack.getId());
+				}
 			}
-			StellarityCompanion.LOGGER.info("EMI index check: {} Stellarity stacks visible.", indexed);
+			int named = 0;
+			for (Item item : BuiltInRegistries.ITEM) {
+				if (!"stellarity".equals(BuiltInRegistries.ITEM.getKey(item).getNamespace())) continue;
+				String text = new ItemStack(item).getHoverName().getString();
+				if (!text.isBlank() && !text.equals(item.getDescriptionId())) named++;
+			}
+			StellarityCompanion.LOGGER.info(
+				"EMI index check: {} Stellarity stacks for {} item ids visible; {} item names translated.",
+				indexed, indexedIds.size(), named);
 		});
 	}
 
